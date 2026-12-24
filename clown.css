@@ -153,3 +153,4 @@ option {background:#272622;color:#fff}
 @media(max-width:760px){#terminal{padding:4px 8px}#terminal pre{font-size:11px}#run{padding:7px 3px}}
 .mods{display:flex;flex-wrap:wrap;gap:5px}.mods span{background:#48443f;padding:4px 8px;font-size:12px;border-radius:12px}.mods span:last-child{color:var(--coral)}
 .limit-copy{font-size:15px;line-height:1.45;padding:4px 2px 9px}.limit-bar{width:100%;accent-color:var(--coral)}@media(max-width:760px){.limit-copy{font-size:13px}}
+@media(max-width:760px){body:has(#demo[hidden]) #composer{max-height:65dvh}}

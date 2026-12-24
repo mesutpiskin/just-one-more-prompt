@@ -84,7 +84,8 @@ function render(){
     <p>${t('Five prompts. Five test drives. Each point adds 1,000 views on Y.','Beş komut, beş test sürüşü. Her puan Y’de 1.000 ekstra izlenme.')}</p></div>`
   $('#chat').scrollTop=$('#chat').scrollHeight
   $('#composer small').textContent=busy?t('Writing code…','Kod yazılıyor…'):testing?t('Test your build to continue','Devam etmek için sürüşü tamamla'):done?t('Build complete','Oyun hazır')+' · ★ '+total():t('Suggested prompts','Önerilen komutlar')
-  const installed=turns.map((r,i)=>entry(r,i).text.split(' · ')[0])
+  const raceNames=tr?['Tek kişilik yarış','Şehir trafiği','Çift araba']:['Solo race','Rush hour','Twin cars']
+  const installed=turns.map((r,i)=>i===0?raceNames[r.pick]:entry(r,i).text.split(' · ')[0])
   $('#suggestions').innerHTML=testing?'<div class="mods">'+installed.map(label=>'<span>'+label+'</span>').join('')+'</div>':busy||done?'':script[n].map((item,i)=>`<button class="tip ${pick===i?'selected':''}" aria-pressed="${pick===i}">${item.text}</button>`).join('')
   document.querySelectorAll('.tip').forEach((b,i)=>b.onclick=()=>{
     current.pick=i
