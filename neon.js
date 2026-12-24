@@ -70,7 +70,7 @@ function post(i){
   }
   phase='feed'
   render()
-  if(innerWidth<=850) $('#controls').scrollIntoView({block:'nearest'})
+  if(innerWidth<=850) window.scrollTo(0,0)
 }
 function render(){
   cancelAnimationFrame(frame)
@@ -86,7 +86,7 @@ function render(){
     [t('AI COST','AI GİDERİ'),money(spend/100)],
     [t('VIEWS','İZLENME'),views.toLocaleString(locale())]
   ].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')
-  $('#agent').textContent=['feed','post'].includes(phase)?t('𝕏  PARODY FEED','𝕏  PARODİ AKIŞI'):t('✦  AI STUDIO','✦  AI STÜDYOSU')
+  $('#agent').textContent=['feed','post'].includes(phase)?t('Y  PARODY FEED','Y  PARODİ AKIŞI'):t('✦  AI STUDIO','✦  AI STÜDYOSU')
   $('#live').innerHTML='▣ NEON BAY.exe <span>● '+t('LIVE','CANLI')+'</span>'
   const pressed=!['build','test'].includes(phase)
   city(canvas,round,pressed,tr)
@@ -103,10 +103,10 @@ function render(){
     move()
   } else if(phase==='post'){
     const labels=[t('Honest · steady','Dürüst · garanti'),t('Hype','Abart')+(clean?' ↑':' ↓'),t('Bait · ','Yem · ')+(clean?'15%':'75%')+t(' risk of $0',' sıfır gelir riski')]
-    panel.innerHTML='<em>'+(clean?t('Clean cut. Nobody saw it.','Temiz kesim. Kimse görmedi.'):t('Bug caught in 4K.','Hata 4K kayda girdi.'))+'</em><small>'+t('POST ON SIMULATED X','SAHTE X’TE PAYLAŞ')+'</small>'+s.posts.map((p,i)=>'<button class="choice"><small>'+labels[i]+'</small>'+p.text+'</button>').join('')
+    panel.innerHTML='<em>'+(clean?t('Clean cut. Nobody saw it.','Temiz kesim. Kimse görmedi.'):t('Bug caught in 4K.','Hata 4K kayda girdi.'))+'</em><small>'+t('POST ON Y','Y’DE PAYLAŞ')+'</small>'+s.posts.map((p,i)=>'<button class="choice"><small>'+labels[i]+'</small>'+p.text+'</button>').join('')
     panel.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>post(i))
   } else if(phase==='feed'){
-    panel.innerHTML='<blockquote>'+tweet.text+'</blockquote><small>@dev404</small><p>'+tweet.comment+'</p><b>Elon Mask</b><p>'+tweet.reply+'</p><em>+'+money(gain/100)+' · '+hits.toLocaleString(locale())+' '+t('views','izlenme')+'</em>'+(exposed?'<small>'+t('Community Note · Payout revoked','Topluluk Notu · Ödeme iptal')+'</small>':'')+go(round===4?t('Results','Sonuçlar'):t('One more prompt','Bir komut daha'))
+    panel.innerHTML=go(round===4?t('Results','Sonuçlar'):t('One more prompt','Bir komut daha'))
   } else {
     const top=script[best.round].posts[best.choice]
     const data={tr,model:models[best.model][0],cost:spend/100,revenue:income/100,views,reply:top.reply,caption:top.text}
@@ -115,6 +115,7 @@ function render(){
     $('#png').onclick=()=>downloadCard(best.pic,data)
     $('a[target]').href=shareURL(data)
   }
+  yBrowser(panel,phase==='post',phase==='feed' && {...tweet,hits,payout:money(gain/100),exposed})
   if($('.go')) $('.go').onclick=act
 }
 canvas.onclick=()=>{if(['test','capture'].includes(phase)) act()}

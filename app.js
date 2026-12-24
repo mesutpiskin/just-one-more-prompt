@@ -30,7 +30,7 @@ function render(){
  document.documentElement.lang=tr?'tr':'en'
  $('#lang').innerHTML=tr?'EN / <em>TR</em>':'<em>EN</em> / TR'
  $('#stats').innerHTML=[[t('ROUND','TUR'),round+' / 5'],[t('BALANCE','BAKİYE'),'<em>'+money(100+revenue-cost)+'</em>'],[t('AI COST','AI GİDERİ'),money(cost)],[t('VIEWS','GÖRÜNTÜLEME'),num(views)]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')
- $('#agent').textContent=['✦ '+t('AI STUDIO','AI STÜDYOSU'),'𝕏  '+t('POST SIMULATOR','GÖNDERİ SİMÜLATÖRÜ'),'𝕏  '+t('PARODY FEED','PARODİ AKIŞI'),'★  '+t('RESULTS','SONUÇLAR')][phase]
+ $('#agent').textContent=['✦ '+t('AI STUDIO','AI STÜDYOSU'),'Y  '+t('POST SIMULATOR','GÖNDERİ SİMÜLATÖRÜ'),'Y  '+t('PARODY FEED','PARODİ AKIŞI'),'★  '+t('RESULTS','SONUÇLAR')][phase]
  $('#live').innerHTML='▣  cube.exe <span>● '+t('LIVE PREVIEW','CANLI ÖNİZLEME')+'</span>'
  $('#keys').innerHTML=t('← → Move · Space / tap to jump','← → Hareket · Boşluk / dokun ve zıpla')+'<span>v0.'+used.length+'</span>'
  $('#log').innerHTML='<em>❯ '+(phase?name:'System')+'</em> '+(phase?t(p[3],p[4]):t('Pick a prompt. Ship a bug. Get paid by Elon Mask.','Komut seç. Hatayı yayınla. Elon Mask’ten parayı kap.'))
@@ -42,14 +42,15 @@ function render(){
  out.innerHTML='<label for="model">'+t('MODEL','MODEL')+'</label><select id="model">'+models.map(([n,c],i)=>`<option value="${i}" ${i===model?'selected':''} ${c>100+revenue-cost?'disabled':''}>${n} · ${money(c)}</option>`).join('')+'</select><p>'+t(en,tu)+' · ×'+boost+' '+t('reach','erişim')+'</p><label>'+t('CHOOSE A PROMPT','KOMUT SEÇ')+'</label>'+choices(prompts.map((a,i)=>[i,t(a[1],a[2])]).filter(([i])=>!used.includes(i)),pick)+go(t('Run prompt','Komutu çalıştır')+' · '+money(price))
  $('#model').onchange=e=>{model=+e.target.value;render()}
  }else if(phase===1){
- out.innerHTML='<h2>'+t('Pick your pitch','Nasıl duyuralım?')+'</h2><p>'+t('Which post will Elon Mask notice?','Elon Mask hangisini fark eder?')+'</p>'+choices(posts.map((s,i)=>[i,s]),style)+go(t('Post on simulated X','Sahte X’te paylaş'))
+ out.innerHTML='<h2>'+t('Pick your pitch','Nasıl duyuralım?')+'</h2><p>'+t('Which post will Elon Mask notice?','Elon Mask hangisini fark eder?')+'</p>'+choices(posts.map((s,i)=>[i,s]),style)+go(t('Post on Y','Y’de paylaş'))
  }else if(phase===2){
- out.innerHTML='<blockquote>'+posts[style]+'<br><small>'+num(hits)+' '+t('views','görüntüleme')+'</small></blockquote><b>Elon Mask · @elonmask</b><h2>'+reply+'</h2><em>+'+money(gain)+'</em><p>'+t('Fictional creator payout','Kurgusal içerik üretici ödemesi')+'</p>'+go(round===5?t('See results','Sonuçları gör'):t('One more prompt','Bir komut daha'))
+ out.innerHTML=go(round===5?t('See results','Sonuçları gör'):t('One more prompt','Bir komut daha'))
  }else{
  out.innerHTML='<h2>'+t('Net profit','Net kazanç')+' <em>'+money(revenue-cost)+'</em></h2><p>'+t('Revenue ','Gelir ')+money(revenue)+t(' · Code understood 0%',' · Anlaşılan kod %0')+'</p><button id="png">'+t('Download card','Kartı indir')+' ↓ PNG</button><a target="_blank" rel="noopener noreferrer">'+t('Open real X draft','Gerçek X taslağını aç')+' ↗</a><small>'+t('Attach the PNG manually.','PNG’yi kendin ekleyebilirsin.')+'</small>'+go(t('Play again','Tekrar oyna'))
  $('#png').onclick=()=>downloadCard(canvas,data())
  $('a').href=shareURL(data())
  }
+ yBrowser(out,phase===1,phase===2 && {text:posts[style],comment:t('Is that the same cube again?', 'Yine aynı küp mü bu?'),reply,hits,payout:money(gain)})
  out.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(phase)style=+b.dataset.i;else pick=+b.dataset.i;render();$('[aria-pressed=true]').focus({preventScroll:true})})
  $('.go').onclick=()=>{
  if(!phase){used.push(pick);cost=Math.round((cost+price)*100)/100;effect=p[0];scene(canvas,effect);phase=1}
