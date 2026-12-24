@@ -22,7 +22,7 @@
       ? model + ' ile oyun yaptım. Masraf ' + s.cost + '. Elon Mask ' + s.reply + ' dedi, ' + s.revenue + ' oyun parası kazandım.\n\nJust One More Prompt · Parodi'
       : 'I spent ' + s.cost + ' building a game with ' + model + '. Elon Mask said ' + s.reply + ' and I made ' + s.revenue + ' in fake money.\n\nJust One More Prompt · Parody';
     const url = new URL('https://twitter.com/intent/tweet');
-    url.searchParams.set('text', text);
+    url.searchParams.set('text', data.caption ? data.caption + (tr ? '\n5 komut. 0 metre. Net ' : '\n5 prompts. 0 meters. Net ') + labels({...data,revenue:data.revenue-data.cost}).revenue + ' · Just One More Prompt (' + (tr?'parodi':'parody') + ')' : text);
     if (/^https?:$/.test(location.protocol)) {
       url.searchParams.set('url', location.origin + location.pathname);
     }
@@ -75,15 +75,15 @@
       label(value, 822, y + 96, 38, 300);
     });
     box(54, 580, 1092, 208, lime);
-    label(tr ? 'OYUN İÇİ KAZANÇ' : 'IN-GAME PAYOUT', 82, 634, 28, 480, ink);
-    label(s.revenue, 78, 746, 94, 562, ink, 'sans-serif');
+    label(data.caption ? (tr?'NET KÂR · OYUN':'NET PROFIT · GAME') : tr ? 'OYUN İÇİ KAZANÇ' : 'IN-GAME PAYOUT', 82, 634, 28, 480, ink);
+    label(data.caption ? labels({...data,revenue:data.revenue-data.cost}).revenue : s.revenue, 78, 746, 94, 562, ink, 'sans-serif');
     box(679, 610, 3, 144, ink);
     label('ELON MASK', 718, 634, 28, 390, ink);
     label(s.reply, 718, 734, 60, 390, ink, 'sans-serif');
-    label(tr ? 'SEN KAÇ DOLAR KAZANIRSIN?' : 'CAN YOU BEAT MY SCORE?', 54, 852, 24, 480, violet);
+    label(data.caption || (tr ? 'SEN KAÇ DOLAR KAZANIRSIN?' : 'CAN YOU BEAT MY SCORE?'), 54, 852, 24, 610, violet);
     if (/^https?:$/.test(location.protocol)) {
       c.textAlign = 'right';
-      label(location.host + location.pathname, 1146, 852, 24, 570);
+      label(location.host + location.pathname, 1146, 852, 19, 455);
     }
     const link = document.createElement('a');
     link.download = 'just-one-more-prompt-' + (tr ? 'tr' : 'en') + '.png';
