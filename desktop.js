@@ -97,7 +97,10 @@ function render(){
   $('#model').innerHTML=models.map(([name,price],i)=>`<option value="${i}" ${i===model?'selected':''}>${name} · ${money(price/100)}</option>`).join('')
   $('#model').disabled=busy||testing||done
   $('#send').disabled=!!(busy||testing)
-  $('#send').textContent=busy?'•••':testing?t('Test first','Önce sürüşü bitir'):done?t('Share on Y ↗','Y’de paylaş ↗'):t('Send ↑','Gönder ↑')
+  const quota=done&&!testing
+  $('.toolbar').hidden=quota
+  $('#send').textContent=busy?'•••':testing?t('Test first','Önce sürüşü bitir'):t('Send ↑','Gönder ↑')
+  if(quota) showLimit()
   $('#demo').hidden=!n || (busy && n===1)
   if(!n)return
   if(busy){
@@ -105,6 +108,31 @@ function render(){
     return
   }
   paint()
+}
+function showLimit(){
+  const project=current
+  const {waited,waiting}=project
+  const label=waiting?t('Skipping ahead one week…','Bir hafta ileri sarılıyor…')
+    :waited?t('One week later','Bir hafta sonra'):t('Usage limit reached','Kullanım sınırına ulaştın')
+  const message=waiting?t('Keeping your tabs open…','Sekmelerini açık tutuyoruz…')
+    :waited?t('Your quota refreshed. We used it all summarizing this chat.','Kotan yenilendi. Bu sohbeti özetlerken hepsini kullandık.')
+    :t('Our 5× launch offer ended 10 seconds ago. Wait a week to keep coding or share what you have.','Lansmana özel 5× paketimiz 10 saniye önce bitti. Devam etmek için bir hafta bekle ya da oyunu bu hâliyle paylaş.')
+  $('#composer small').textContent='✳ Clown Code · '+label
+  $('#suggestions').innerHTML='<div class="limit-copy">'+message+'</div>'+
+    (waiting?'<progress class="limit-bar"></progress>':
+    (waited?'':'<button class="tip" id="waitWeek">'+t('Wait a week','Bir hafta bekle')+'</button>')+
+    '<button class="tip selected" id="ship">'+t('Share as is ↗','Bu hâliyle paylaş ↗')+'</button>')
+  $('#composer').scrollTop=0
+  if($('#ship')) $('#ship').onclick=shareBuild
+  if($('#waitWeek')) $('#waitWeek').onclick=()=>{
+    project.waiting=true
+    showLimit()
+    setTimeout(()=>{
+      project.waiting=false
+      project.waited=true
+      if(current===project && project.race.phase==='end')showLimit()
+    },1700)
+  }
 }
 function prepare(){
   const mods=current.turns.map((r,i)=>upgrades[i][r.pick][0])
@@ -199,11 +227,8 @@ window.addEventListener('keydown',e=>{
     steer(e.key==='ArrowLeft'?-1:1)
   }
 })
-$('#send').onclick=()=>{
-  if(busy)return
-  clearTimeout(timer)
-  const {turns,model,pick}=current
-  if(turns.length===5){
+function shareBuild(){
+    const model=current.model
     if(!current.result){
       const pic=document.createElement('canvas')
       const source=canvas.hidden?photo:canvas
@@ -213,8 +238,12 @@ $('#send').onclick=()=>{
     }
     current.result.tr=tr
     openY(current.result)
-    return
-  }
+}
+$('#send').onclick=()=>{
+  if(busy)return
+  clearTimeout(timer)
+  const {turns,model,pick}=current
+  if(turns.length===5)return
   turns.push({model,pick})
   current.pick=0
   busy=true
