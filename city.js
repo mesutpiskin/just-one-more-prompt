@@ -1,7 +1,7 @@
 (() => {
  const cache=new WeakMap()
- window.city=(canvas,stage,pressed,tr)=>{
-  if(cache.has(canvas))return cache.get(canvas)(stage,pressed)
+ window.city=(canvas,state)=>{
+  if(cache.has(canvas))return cache.get(canvas)(state)
   const W=400,H=210
   canvas.width=W*2;canvas.height=H*2
   const screen=canvas.getContext('2d')
@@ -149,37 +149,53 @@
    for(let j=-7;j<8;j+=3)b(j,-12,2,4,'#342644')
    c.restore()
   }
-  let mode=stage,on=pressed,start=performance.now(),raf
-  function draw(now){
-   const progress=on?Math.min(1,(now-start)/1050):0
-   const u=progress*progress*(3-2*progress)
+  function draw(s){
+   const {mods,route,index,lane,score,phase,progress,tr,notice}=s
+   const has=id=>mods.includes(id)
+   const gold=has('gold')&&index===route.length-1
+   const target=route[index]
    c=frame
    c.drawImage(sky.canvas,0,0)
-   c.save()
-   if(mode===1){c.translate(200,110);c.rotate(u*Math.PI);c.translate(-200,-110)}
-   if(mode===0)c.translate(Math.round(408*u),Math.round(32*u))
    c.drawImage(town.canvas,0,0)
    c.drawImage(road.canvas,0,0)
-   c.restore()
-   if(mode===2)for(let j=0;j<Math.ceil(u*5);j++)for(let k=-3;k<=3;k++)car(200+k*(24+j*12),119+j*10,.19+j*.105)
-   if(mode===4&&u){
-    c.save();c.translate(200,117);c.scale(u,u)
-    b(-8,-35,16,43,ink);b(-113,-103,226,84,ink);b(-110,-100,220,78,cyan)
-    b(-108,-98,216,74,'#5b218c');glow(0,-62,84,'#ff49a4')
-    car(0,-32,1.27);c.restore()
+   for(let k=0;k<6;k++){
+    const d=((k+progress*3)%6)/6
+    for(const side of [-1,1]) b(200+side*(12+d*d*91),115+d*d*94,2+d*3,2+d*7,'#ffeece')
    }
-   if(mode===3&&on)car(200+66*u,184,1)
-   car(mode===3?200-66*u:200,184,1)
+   function text(str,x,y,size,color='#fff'){
+    c.fillStyle=color;c.font='bold '+size+'px monospace';c.textAlign='center'
+    c.fillText(str,x,y)
+   }
+   if(target!==undefined){
+    const d=.36+.64*progress*progress, y=115+d*69
+    const x=200+target*104*d, color=gold?'#ffe24c':'#64ff9c'
+    if(has('traffic'))for(let l=-1;l<=1;l++)if(l!==target)car(200+l*104*d,y,d*.79)
+    const w=12+d*34,h=19+d*42
+    glow(x,y-h,30,color+'77')
+    b(x-w,y-h,w*2,h,color+'35')
+    b(x-w,y-h,3,h,color);b(x+w-3,y-h,3,h,color);b(x-w,y-h,2*w,4,color)
+    b(200+104*target-38,198,76,4,color)
+    text(['◀','◆','▶'][target+1],x,y-h-4,16,color)
+   }
+   const x=200+104*lane
+   if(has('twin')&&lane!==0)car(400-x,186,.72)
+   car(x,186,.72)
+   if(has('turbo')&&phase==='drive')for(const dx of [-23,23])glow(x+dx,193,14,cyan)
+   if(has('rain'))for(let i=0;i<105;i++)b((i*127)%400,(i*43+progress*210)%210,1,6,'#bef2ff9c')
+   b(0,0,400,24,'#090919dc')
+   text((tr?'KAPI ':'GATE ')+Math.min(index+1,route.length)+'/'+route.length,48,17,12)
+   text(score+' '+(tr?'PUAN':'PTS'),343,17,13,'#ffe0ab')
+   const next=route[index+1]
+   const hint=has('gps')&&next!==undefined?(tr?'SONRA ':'NEXT ')+['◀','◆','▶'][next+1]:''
+   text([has('mirror')?(tr?'TERS':'REVERSE'):'',hint].filter(Boolean).join(' · '),196,17,12,cyan)
+   if(notice){
+    b(70,32,260,25,'#121122dd')
+    text(notice,200,49,13,'#fff1bf')
+   }
+   if(phase==='drive')b(0,205,400*(1-progress),5,'#67ffc8')
    screen.drawImage(frame.canvas,0,0,800,420)
-   screen.fillStyle='#080820cc';screen.fillRect(648,361,138,44)
-   screen.font='italic bold 23px monospace';screen.fillStyle=cyan
-   screen.fillText((on?'320':'  0')+' km/h',660,391)
-   if(on&&progress<1)raf=requestAnimationFrame(draw)
   }
-  cache.set(canvas,(next,active)=>{
-   if(next===mode&&active===on)return
-   mode=next;on=active;start=performance.now();cancelAnimationFrame(raf);draw(start)
-  })
-  draw(start)
+  cache.set(canvas,draw)
+  draw(state)
  }
 })()

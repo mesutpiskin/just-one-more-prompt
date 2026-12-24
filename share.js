@@ -22,7 +22,7 @@
       ? model + ' ile oyun yaptım. Masraf ' + s.cost + '. Elon Mask ' + s.reply + ' dedi, ' + s.revenue + ' oyun parası kazandım.\n\nJust One More Prompt · Parodi'
       : 'I spent ' + s.cost + ' building a game with ' + model + '. Elon Mask said ' + s.reply + ' and I made ' + s.revenue + ' in fake money.\n\nJust One More Prompt · Parody';
     const url = new URL('https://twitter.com/intent/tweet');
-    url.searchParams.set('text', data.caption ? data.caption + (tr ? '\n5 komut. 0 metre. Net ' : '\n5 prompts. 0 meters. Net ') + labels({...data,revenue:data.revenue-data.cost}).revenue + ' · Clown Code (' + (tr?'parodi':'parody') + ')' : text);
+    url.searchParams.set('text', data.caption ? data.caption + (tr ? '\n5 komut. '+data.points+' puan. Net ' : '\n5 prompts. '+data.points+' points. Net ') + labels({...data,revenue:data.revenue-data.cost}).revenue + ' · Clown Code (' + (tr?'parodi':'parody') + ')' : text);
     if (/^https?:$/.test(location.protocol)) {
       url.searchParams.set('url', location.origin + location.pathname);
     }

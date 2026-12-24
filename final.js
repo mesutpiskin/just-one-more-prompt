@@ -45,7 +45,7 @@
       const row = run.options[run.pick];
       const caption = t(row[0],row[1]);
       const reply = t(row[4],row[5]);
-      body.innerHTML = '<div class="y-profile"><div class="y-avatar">Y</div><div>'+t('Sen','You')+' <span>@buildinpublic</span><br><span>'+t('Oyun içi paylaşım','Simulated post')+'</span></div></div>';
+      body.innerHTML = '<div class="y-profile"><div class="y-avatar">Y</div><div>'+t('Sen','You')+' <span>@buildinpublic</span><br><span>'+t('Oyun içi paylaşım','Simulated post')+' · ★ '+config.points+'</span></div></div>';
       if (!run.views) {
         body.innerHTML += '<div class="y-top">'+t('Gönderini seç','Pick your post')+'<button class="y-shuffle">⟳ '+t('Karıştır','Shuffle')+'</button></div>'+
           run.options.map((p,i)=>'<button class="y-pick" aria-pressed="'+(i===run.pick)+'">'+t(p[0],p[1])+'</button>').join('')+
@@ -58,13 +58,13 @@
         });
         get('.y-shuffle').onclick=()=>{shuffle(run);draw();get('.y-shuffle').focus()};
         get('.y-main').onclick=()=>{
-          run.views = Math.floor(10000+Math.random()**2*4500000);
+          run.views = Math.floor(10000+config.points*1000+Math.random()*50000);
           run.revenue = Math.round(run.views/100)/100;
           draw();
           get('.y-pay').scrollIntoView({block:'nearest'});
         };
       } else {
-        const data = {tr,model,cost,caption,reply,views:run.views,revenue:run.revenue};
+        const data = {tr,model,cost,points:config.points,caption,reply,views:run.views,revenue:run.revenue};
         body.innerHTML += '<div class="y-text">'+caption+'</div><div class="y-metrics">'+run.views.toLocaleString(locale)+' '+t('görüntüleme','views')+'　♡ '+Math.round(run.views/35).toLocaleString(locale)+'</div>'+
           '<div class="y-line"><div class="y-avatar">?</div><div><span>@dev404</span><br>'+t(row[2],row[3])+'</div></div>'+
           '<div class="y-line"><div class="y-avatar">M</div><div><b>Elon Mask</b> <span>@elonmask</span><br>'+reply+'</div></div>'+

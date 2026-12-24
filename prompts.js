@@ -1,57 +1,31 @@
-// Modes match city.js and story.js. The first suggestion follows the original arc.
-window.prompts = function (tr) {
-  function option(mode, file, lines, text, answer, komut, yanit) {
-    return {text: tr ? komut : text, answer: tr ? yanit : answer, file, lines, mode}
-  }
-  return [
-    [
-      option(0,'world.ts',1832,'Build an open-world racer','The car stays put. The city does 320 km/h.','Açık dünyalı bir yarış oyunu yap','Araba sabit. Şehir saatte 320 km yapıyor.'),
-      option(2,'rushHour.ts',951,'Build an open-world street racer','I picked rush hour. The race starts tomorrow.','Açık dünyada sokak yarışı yap','Mesai çıkışını seçtim. Yarış yarın başlar.'),
-      option(3,'duel.ts',2240,'Build an open-world racer for two','One keyboard drives both cars. Guaranteed photo finish.','İki kişilik açık dünya yarışı yap','İki araba da aynı tuşlarla gidiyor. Beraberlik garantili.')
-    ],
-    [
-      option(1,'steering.ts',83,'Fix the steering','The wheels were stuck so I turned the planet.','Direksiyonu düzelt','Tekerler sıkışmış. Ben de gezegeni çevirdim.'),
-      option(0,'throttle.ts',16,'Fix the sluggish start','I gave the skyline a head start.','Kalkış çok yavaş, düzelt','Binaları biraz erken başlattım.'),
-      option(2,'spawn.ts',331,'Fix the empty lanes','I filled every lane with you. Good luck passing yourself.','Boş şeritleri doldur','Her şeride seni koydum. Kendini sollarken bol şans.')
-    ],
-    [
-      option(2,'navigation.ts',402,'Fix the broken GPS','All drivers now use the same shortcut.','Bozuk navigasyonu düzelt','Artık herkes aynı kestirmeyi kullanıyor.'),
-      option(1,'camera.ts',5,'Fix the camera angle','I found the other 180 degrees.','Kamera açısını düzelt','Eksik 180 dereceyi de ekledim.'),
-      option(3,'ghost.ts',187,'Fix ghost mode','Your ghost has a car payment now.','Hayalet modunu düzelt','Hayaletine de krediyle araba aldım.')
-    ],
-    [
-      option(3,'lobby.ts',2701,'Fix matchmaking','I matched you with yourself. You both accepted.','Eşleşme sorununu çöz','Seni seninle eşleştirdim. İkiniz de kabul ettiniz.'),
-      option(4,'renderer.ts',1,'Stop the frame drops','Locked it to one frame. Printed it for safety.','FPS düşüşünü engelle','Tek kareye sabitledim. Garanti olsun diye bastırdım.'),
-      option(0,'brakes.ts',74,'Fix the brakes','Your car stopped instantly. The city needs more distance.','Frenleri onar','Araba anında durdu. Şehrin fren mesafesi biraz uzun.')
-    ],
-    [
-      option(5,'reflections.glsl',4096,'Make the graphics realistic','You can now see the car going absolutely nowhere in stunning detail.','Grafikleri gerçekçi yap','Araba hâlâ gitmiyor. Ama artık gitmediğini en ince ayrıntısına kadar görebilirsin.'),
-      option(4,'release.ts',42,'Ship a polished demo','Live on a billboard. Bring a ladder to download it.','Demoyu cilala ve yayınla','Reklam panosunda yayında. İndirmek için merdiven getir.'),
-      option(1,'trailer.ts',118,'Add a cinematic finish','I rolled the whole city instead of the credits.','Finali sinematik yap','Jenerik yerine şehri döndürdüm.'),
-      option(2,'launch.ts',980,'Stage a launch parade','Every car showed up. Nobody can leave.','Açılış konvoyu düzenle','Bütün arabalar geldi. Kimse çıkamıyor.')
-    ]
-  ]
+// Each option installs a cumulative rule in the driving demo.
+const upgrades=[
+ [
+ ['solo','Tek kişilik yarış yap','Build a solo racer','Tek araba, üç şerit. Her yeşil kapı 100 puan.','One car, three lanes. Each green gate pays 100 points.','Ehliyeti npm’den indiriyorum…','Downloading a license from npm…'],
+ ['traffic','Trafik ekle · +50 puan','Add traffic · +50 pts','Yanlış şeritleri arabayla doldurdum. Kapı başına 50 ekstra.','I parked cars in every wrong lane. +50 per gate.','Mesai çıkışını içe aktarıyorum…','Importing rush hour…'],
+ ['twin','İki arabayı aynı anda sür','Drive two cars at once','İkinci arabayı aynaladım. Sağ ve sol birlikte puan alır. Ortada üst üste binerler.','Mirrored your car. Both outer lanes score together. They overlap in the middle.','İkinci oyuncu bulunamadı. Seni kopyalıyorum…','Player two unavailable. Cloning you…']
+ ],[
+ ['magnet','İlk hatamı mıknatısla kurtar','Save one miss with a magnet','Her sürüşte ilk kaçan kapıyı sana çekiyorum. Fizik itiraz etti.','The first missed gate snaps to you each drive. Physics has filed a complaint.','Kapılara metal testi yapıyorum…','Checking gates for iron…'],
+ ['turbo','Nitro tak · +100 puan','Install nitro · +100 pts','Kapılar %25 daha hızlı geliyor. Her isabete 100 ekledim.','Gates arrive 25% faster. Each hit earns 100 extra.','Fren kodunu silerek yer açıyorum…','Deleting brakes to make room…'],
+ ['gps','Sonraki kapıyı göster','Preview the next gate','Üstte sıradaki şerit var. Navigasyon ilk kez işe yarıyor.','The next lane appears up top. GPS finally earns its salary.','Rotayı tekrar hesaplıyorum… yine…','Recalculating… again…']
+ ],[
+ ['slow','Ağır çekim ekle','Add slow motion','Kapılar %30 yavaşladı. Yöneticim buna optimizasyon diyor.','Gates now move 30% slower. My boss calls it optimization.','İşlemciyi pil tasarrufuna alıyorum…','Switching to battery saver…'],
+ ['combo','Seri bonusu ekle','Reward streaks','Üst üste her isabette 75 puan daha kazanırsın. Kaçırırsan seri biter.','Each consecutive hit adds another 75. A miss resets the streak.','Bağımlılık paketlerini kuruyorum…','Installing dependencies. Mostly dopamine…'],
+ ['gold','Son kapıyı altın yap','Make the last gate gold','Her sürüşün son kapısı artık iki kat değerli. Vergi dahil.','Last gate pays double every drive. Tax included.','Altın fiyatlarını kontrol ediyorum…','Checking gold prices…']
+ ],[
+ ['mirror','Direksiyonu ters bağla · +150','Reverse controls · +150','Sol sağ, sağ sol. Her kapıya 150 puan özür bonusu.','Left is right. Right is left. +150 per gate as an apology.','Sağımı solumu öğreniyorum…','Looking up my other left…'],
+ ['bot','İlk kapıyı otomatik geç','Autopilot the first gate','İlk kapıyı ben geçerim. Sonra deneme sürümü bitiyor.','I take the first gate. Then your free trial expires.','Sürücü sözleşmesini kabul ediyorum…','Accepting the driver agreement…'],
+ ['bonus','Bir kapı daha ekle','Add a fourth gate','Artık dört kapı var. Ön sipariş verenlere ücretsiz.','Four gates per drive. Free for preorders.','Ek paket indiriliyor…','Downloading the DLC…']
+ ],[
+ ['photo','Grafikleri gerçekçi yap','Make the graphics realistic','Son kapıdan sonra fotogerçekçi bitiş karesi geliyor. Bütçe bir kareye yetti.','Photoreal finish after the last gate. We could afford one frame.','8 milyon ışın buldum. Bir beygir bile yok…','Eight million rays. Still no horsepower…'],
+ ['rain','Yağmur ekle · +100 puan','Add rain · +100 pts','Ön cam ıslak. Silecekler Pro planda. Kapı başına +100.','Wet windshield. Wipers require Pro. +100 per gate.','Bulut faturası kabarıyor…','Running up the cloud bill…'],
+ ['jackpot','Kusursuz bitirene 1000 puan','Perfect finish · +1,000 pts','Tüm kapıları geç, 1000 puan kap. Birini kaçırırsan yatırımcı gider.','Hit every gate for 1,000 extra. Miss one and the investors leave.','Yatırımcıları tribüne alıyorum…','Seating the investors…']
+ ]]
+function prompts(tr){
+ return upgrades.map(group=>group.map(([id,text,en,answer,reply],i)=>({
+  file:id+'.ts',text:tr?text:en,answer:tr?answer:reply,lines:42+id.length*117+i
+ })))
 }
-
-// Fictional progress copy for the simulated agent.
-function progressLine(file,tr) {
-  const lines = {
-    world: ['Checking if the city weighs less than the car…','Şehri mi oynatsam arabayı mı? Belediyeye sordum…'],
-    rushHour: ['Downloading rush hour. Still stuck at the lights…','Trafik verisi yolda. Köprüde kalmış…'],
-    duel: ['Looking for a second player in your contacts…','İkinci oyuncu aranıyor. Annenden cevap bekliyorum…'],
-    steering: ['Turning the steering wheel in the design file…','Direksiyonu Figma’da çevirdim. Bir de oyunda deneyeyim…'],
-    throttle: ['Asking the buildings to get a running start…','Binalara “üç deyince koşun” dedim…'],
-    spawn: ['Copying the car. Holding down Ctrl+V…','Arabayı kopyaladım. Ctrl+V basılı kaldı…'],
-    navigation: ['Sharing your secret shortcut with 8 million drivers…','Kimsenin bilmediği kestirmeyi aile grubuna attım…'],
-    camera: ['Reading a tutorial upside down…','Ekranı ters çevirip hatayı yeniden arıyorum…'],
-    ghost: ['Checking if ghosts qualify for car loans…','Hayaletin kredi notunu sorguluyorum…'],
-    lobby: ['Searching for someone at your skill level. Found your mirror…','Senin seviyende birini buldum. Aynanın önüne geç…'],
-    renderer: ['Picking the best frame. The others can go…','Saniyede 60 kare fazla. En güzelini seçiyorum…'],
-    brakes: ['Looking for the handbrake at city hall…','Belediyeyi aradım. El freni için imar müdürlüğüne aktardılar…'],
-    release: ['Converting the release build to print quality…','Matbaa aradı. Oyunu kaç metre basalım diyorlar…'],
-    trailer: ['Giving the camera operator a barrel roll tutorial…','Kameramana takla atmayı öğretiyorum…'],
-    launch: ['Inviting everyone who starred the repo. Both of them…','Repoya yıldız veren herkesi çağırdım. İkisi de geliyor…'],
-    reflections: ['Tracing 8 million rays. Still looking for a single horsepower…','8 milyon ışını takip ettim. Bir beygir bile bulamadım…']
-  }
-  return lines[file.split('.')[0]][Number(tr)]
+function progressLine(file,tr){
+ return upgrades.flat().find(row=>row[0]+'.ts'===file)[tr?5:6]
 }
