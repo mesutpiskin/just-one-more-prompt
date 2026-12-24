@@ -17,7 +17,7 @@ const prompts=[
  ['realism','Make it photorealistic','Fotogerçekçi yap','Enabled sunlight. Buy sunglasses as DLC.','Güneşi açtım. Güneş gözlüğü ek pakette.'],
  ['boss','Add a final boss','Son bölüm canavarı ekle','Imported your project manager.','Proje yöneticini içe aktardım.'],
  ['speed','Optimize performance','Performansı artır','Now runs at 10× speed. So do the bugs.','10 kat hızlandı. Hatalar da öyle.']]
-let round=1,model=0,pick=0,phase=0,cost=0,revenue=0,views=0,style=0,reply='',gain=0,hits=0,effect='normal',used=[]
+let round=1,model=1,pick=0,phase=0,cost=0,revenue=0,views=0,style=0,reply='',gain=0,hits=0,effect='normal',used=[]
 const money=n=>new Intl.NumberFormat(tr?'tr-TR':'en-US',{style:'currency',currency:'USD'}).format(n)
 const num=n=>n.toLocaleString(tr?'tr-TR':'en-US')
 const data=()=>({tr,model:models[model][0],cost,revenue,reply,views})
@@ -62,7 +62,7 @@ function render(){
  views+=hits;gain=Math.round(hits/100)/100;revenue=Math.round((revenue+gain)*100)/100;phase=2
  }else if(phase===2&&round<5){round++;phase=0;pick=prompts.findIndex((_,i)=>!used.includes(i));if(price>100+revenue-cost)model=2}
  else if(phase===2)phase=3
- else{round=1;phase=model=pick=cost=revenue=views=style=0;used=[];scene(canvas,'normal')}
+ else{round=1;model=1;phase=pick=cost=revenue=views=style=0;used=[];scene(canvas,'normal')}
  render()
  if(innerWidth<=850)window.scrollTo(0,0)
  }

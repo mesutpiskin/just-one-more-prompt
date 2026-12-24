@@ -1,5 +1,23 @@
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas')
+const photo = document.createElement('canvas')
+photo.width=1600
+photo.height=840
+photo.hidden=true
+canvas.after(photo)
+const bay=new Image()
+bay.src='bay.webp'
+bay.onload=()=>{ if(!photo.hidden) drawPhoto() }
+function drawPhoto(){
+  if(!bay.naturalWidth)return
+  const c=photo.getContext('2d')
+  c.drawImage(bay,0,-30,1600,900)
+  c.fillStyle='#111827cf'
+  c.fillRect(1244,735,316,74)
+  c.font='bold 37px monospace'
+  c.fillStyle='#fff'
+  c.fillText(pressed?'1 FPS · 0 km/h':'ULTRA · 0 km/h',1250,786)
+}
 let tr = navigator.language.startsWith('tr')
 try { tr = JSON.parse(localStorage.language) } catch {}
 const t = (en, turkish) => tr ? turkish : en
@@ -22,12 +40,13 @@ const mark = `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"
 <circle cx="24" cy="28" r="5" fill="#ef6846"/></svg>`
 $('.brand').insertAdjacentHTML('afterbegin',mark)
 const projects=[]
+let step=0
 let current, busy=false, timer, pressed=false
 const names=['neon-bay','neon-bay-final','final-for-real','please-work','one-last-fix']
 function newProject(){
   if(busy)return
   const id=projects.length
-  projects.push({name:names[id]||'neon-bay-v'+(id+1),turns:[],model:0,pick:0})
+  projects.push({name:names[id]||'neon-bay-v'+(id+1),turns:[],model:2,pick:0})
   load(projects[id])
 }
 function load(project){
@@ -60,8 +79,8 @@ function render(){
     const item=entry(r,i), pending=busy && i===n-1
     const [name,,, ,en,tu]=models[r.model]
     return `<div class="user">${item.text}</div><div class="assistant">
-      <b>✳　${name}</b><p>${pending?t('Thinking…','Düşünüyor…'):item.answer}</p>
-      <code>${pending?'…':'✓'} ${item.file}　+${item.lines.toLocaleString(locale())}</code>
+      <b>✳　${name}</b><p>${pending?[t('Thinking…','Düşünüyor…'),progressLine(item.file,tr),item.mode===5?t('Rendering wet asphalt…','Islak asfalt işleniyor…'):t('Compiling with zero adult supervision…','Yetişkin gözetimi olmadan derleniyor…')][step]:item.answer}</p>
+      <code class="${pending?'thinking':''}">${pending?'…':'✓'} ${item.file}　+${item.lines.toLocaleString(locale())}</code>
       ${pending||turns.slice(0,i).some(prev=>prev.model===r.model)?'':'<p class="quip">'+t(en,tu)+'</p>'}</div>`
   }).join(''):`<div class="welcome">${mark}<h1>${t('What shall we break today?','Bugün neyi bozalım?')}</h1>
     <p>${t('Pick a prompt to build a racing game in five messages.','Bir komut seç. Beş mesajda yarış oyunu yapalım.')}</p></div>`
@@ -81,12 +100,16 @@ function render(){
   $('#send').disabled=busy
   $('#send').textContent=busy?'•••':done?t('Share on Y ↗','Y’de paylaş ↗'):t('Send ↑','Gönder ↑')
   $('#demo').hidden=!n || (busy && n===1)
+  $('#run').disabled=$('#replay').disabled=busy
   if(!n||busy)return
   $('#demo header small').textContent=t('● Live preview','● Canlı demo')
-  $('#run').textContent=actions()[last.mode]
+  $('#run').textContent=last.mode===5?t('Floor it','Gaza yüklen'):actions()[last.mode]
   $('#replay').ariaLabel=$('#replay').title=t('Reset demo','Demoyu sıfırla')
-  city(canvas,last.mode,pressed,tr)
-  $('#terminal pre').textContent='$ npm run dev\n✓ '+last.file+' · '+t('compiled','derlendi')+'\n'+(pressed?'⚠ '+bugs()[last.mode]:t('Tests passed: 0 / 0','Geçen testler: 0 / 0'))
+  canvas.hidden=last.mode===5
+  photo.hidden=!canvas.hidden
+  if(canvas.hidden) drawPhoto()
+  else city(canvas,last.mode,pressed,tr)
+  $('#terminal pre').textContent='$ npm run dev\n✓ '+last.file+' · '+t('compiled','derlendi')+'\n'+(pressed?'⚠ '+(bugs()[last.mode]||t('GPU at 100%. Engine at 0%.','Ekran kartı %100. Motor %0.')):t('Tests passed: 0 / 0','Geçen testler: 0 / 0'))
 }
 function run(){
   if(busy||!current.turns.length)return
@@ -96,7 +119,7 @@ function run(){
   pressed=true
   render()
 }
-$('#run').onclick=canvas.onclick=run
+$('#run').onclick=photo.onclick=canvas.onclick=run
 $('#replay').onclick=()=>{clearTimeout(timer);pressed=false;render()}
 $('#send').onclick=()=>{
   if(busy)return
@@ -105,8 +128,9 @@ $('#send').onclick=()=>{
   if(turns.length===5){
     if(!current.result){
       const pic=document.createElement('canvas')
-      pic.width=800;pic.height=420
-      pic.getContext('2d').drawImage(canvas,0,0)
+      const source=canvas.hidden?photo:canvas
+      pic.width=source.width;pic.height=source.height
+      pic.getContext('2d').drawImage(source,0,0)
       current.result={pic,model:models[model][0],cost:cost(),restart:newProject}
     }
     current.result.tr=tr
@@ -116,13 +140,20 @@ $('#send').onclick=()=>{
   turns.push({model,pick})
   current.pick=0
   busy=true
+  step=0
   render()
-  timer=setTimeout(()=>{
+  function advance(){
+    if(++step<3){
+      render()
+      timer=setTimeout(advance,step===1?1900:900)
+      return
+    }
     busy=false
     pressed=false
     render()
     timer=setTimeout(run,550)
-  },850)
+  }
+  timer=setTimeout(advance,800)
 }
 $('#model').onchange=e=>{current.model=Number(e.target.value)}
 $('#lang').onclick=()=>{

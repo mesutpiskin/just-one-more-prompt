@@ -25,9 +25,33 @@ window.prompts = function (tr) {
       option(0,'brakes.ts',74,'Fix the brakes','Your car stopped instantly. The city needs more distance.','Frenleri onar','Araba anında durdu. Şehrin fren mesafesi biraz uzun.')
     ],
     [
+      option(5,'reflections.glsl',4096,'Make the graphics realistic','You can now see the car going absolutely nowhere in stunning detail.','Grafikleri gerçekçi yap','Araba hâlâ gitmiyor. Ama artık gitmediğini en ince ayrıntısına kadar görebilirsin.'),
       option(4,'release.ts',42,'Ship a polished demo','Live on a billboard. Bring a ladder to download it.','Demoyu cilala ve yayınla','Reklam panosunda yayında. İndirmek için merdiven getir.'),
       option(1,'trailer.ts',118,'Add a cinematic finish','I rolled the whole city instead of the credits.','Finali sinematik yap','Jenerik yerine şehri döndürdüm.'),
       option(2,'launch.ts',980,'Stage a launch parade','Every car showed up. Nobody can leave.','Açılış konvoyu düzenle','Bütün arabalar geldi. Kimse çıkamıyor.')
     ]
   ]
+}
+
+// Fictional progress copy for the simulated agent.
+function progressLine(file,tr) {
+  const lines = {
+    world: ['Checking if the city weighs less than the car…','Şehri mi oynatsam arabayı mı? Belediyeye sordum…'],
+    rushHour: ['Downloading rush hour. Still stuck at the lights…','Trafik verisi yolda. Köprüde kalmış…'],
+    duel: ['Looking for a second player in your contacts…','İkinci oyuncu aranıyor. Annenden cevap bekliyorum…'],
+    steering: ['Turning the steering wheel in the design file…','Direksiyonu Figma’da çevirdim. Bir de oyunda deneyeyim…'],
+    throttle: ['Asking the buildings to get a running start…','Binalara “üç deyince koşun” dedim…'],
+    spawn: ['Copying the car. Holding down Ctrl+V…','Arabayı kopyaladım. Ctrl+V basılı kaldı…'],
+    navigation: ['Sharing your secret shortcut with 8 million drivers…','Kimsenin bilmediği kestirmeyi aile grubuna attım…'],
+    camera: ['Reading a tutorial upside down…','Ekranı ters çevirip hatayı yeniden arıyorum…'],
+    ghost: ['Checking if ghosts qualify for car loans…','Hayaletin kredi notunu sorguluyorum…'],
+    lobby: ['Searching for someone at your skill level. Found your mirror…','Senin seviyende birini buldum. Aynanın önüne geç…'],
+    renderer: ['Picking the best frame. The others can go…','Saniyede 60 kare fazla. En güzelini seçiyorum…'],
+    brakes: ['Looking for the handbrake at city hall…','Belediyeyi aradım. El freni için imar müdürlüğüne aktardılar…'],
+    release: ['Converting the release build to print quality…','Matbaa aradı. Oyunu kaç metre basalım diyorlar…'],
+    trailer: ['Giving the camera operator a barrel roll tutorial…','Kameramana takla atmayı öğretiyorum…'],
+    launch: ['Inviting everyone who starred the repo. Both of them…','Repoya yıldız veren herkesi çağırdım. İkisi de geliyor…'],
+    reflections: ['Tracing 8 million rays. Still looking for a single horsepower…','8 milyon ışını takip ettim. Bir beygir bile bulamadım…']
+  }
+  return lines[file.split('.')[0]][Number(tr)]
 }

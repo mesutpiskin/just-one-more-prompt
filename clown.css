@@ -142,3 +142,8 @@ option {background:#272622;color:#fff}
  .drawer #menu::after {content:"×";font-size:22px}
 }
 .bottom{flex-wrap:wrap}.bottom button{padding:6px}.quip{color:var(--sub);font-size:13px}
+.thinking{animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{color:var(--coral);opacity:.64}}
+@media(prefers-reduced-motion:no-preference){.screen canvas:nth-child(2):not([hidden]){animation:reveal .65s ease-out}}
+@keyframes reveal{from{opacity:.2;filter:blur(6px)}}
+@media(prefers-reduced-motion:reduce){.thinking{animation:none}}
