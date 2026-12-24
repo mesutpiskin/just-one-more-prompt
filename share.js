@@ -22,7 +22,7 @@
       ? model + ' ile oyun yaptım. Masraf ' + s.cost + '. Elon Mask ' + s.reply + ' dedi, ' + s.revenue + ' oyun parası kazandım.\n\nJust One More Prompt · Parodi'
       : 'I spent ' + s.cost + ' building a game with ' + model + '. Elon Mask said ' + s.reply + ' and I made ' + s.revenue + ' in fake money.\n\nJust One More Prompt · Parody';
     const url = new URL('https://twitter.com/intent/tweet');
-    url.searchParams.set('text', data.caption ? data.caption + (tr ? '\n5 komut. 0 metre. Net ' : '\n5 prompts. 0 meters. Net ') + labels({...data,revenue:data.revenue-data.cost}).revenue + ' · Just One More Prompt (' + (tr?'parodi':'parody') + ')' : text);
+    url.searchParams.set('text', data.caption ? data.caption + (tr ? '\n5 komut. 0 metre. Net ' : '\n5 prompts. 0 meters. Net ') + labels({...data,revenue:data.revenue-data.cost}).revenue + ' · Clown Code (' + (tr?'parodi':'parody') + ')' : text);
     if (/^https?:$/.test(location.protocol)) {
       url.searchParams.set('url', location.origin + location.pathname);
     }
@@ -52,7 +52,7 @@
       for (let x = 32; x < 1180; x += 22) box(x, y, 2, 2, '#3b3355');
     }
     label('>_', 54, 90, 54, 72, lime);
-    label('Just One More Prompt', 148, 90, 54, 674, white, 'sans-serif');
+    label(data.caption?'Clown Code':'Just One More Prompt', 148, 90, 54, 674, white, 'sans-serif');
     box(854, 44, 292, 54, lime);
     label(tr ? 'PARODİ / OYUN' : 'PARODY / GAME', 882, 81, 29, 244, ink);
     // Fit the complete game frame even on portrait devices.
