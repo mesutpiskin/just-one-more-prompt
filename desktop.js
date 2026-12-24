@@ -16,7 +16,7 @@ function drawPhoto(){
   c.fillRect(1244,735,316,74)
   c.font='bold 37px monospace'
   c.fillStyle='#fff'
-  c.fillText('★ '+total()+' PTS',1250,786)
+  c.fillText('★ '+total()+t(' PTS',' PUAN'),1250,786)
 }
 let tr = navigator.language.startsWith('tr')
 try { tr = JSON.parse(localStorage.language) } catch {}
@@ -97,7 +97,7 @@ function render(){
   $('#model').innerHTML=models.map(([name,price],i)=>`<option value="${i}" ${i===model?'selected':''}>${name} · ${money(price/100)}</option>`).join('')
   $('#model').disabled=busy||testing||done
   $('#send').disabled=!!(busy||testing)
-  $('#send').textContent=busy?'•••':testing?t('Test first','Önce dene'):done?t('Share on Y ↗','Y’de paylaş ↗'):t('Send ↑','Gönder ↑')
+  $('#send').textContent=busy?'•••':testing?t('Test first','Önce sürüşü bitir'):done?t('Share on Y ↗','Y’de paylaş ↗'):t('Send ↑','Gönder ↑')
   $('#demo').hidden=!n || (busy && n===1)
   if(!n)return
   if(busy){
@@ -126,10 +126,10 @@ function paint(){
   $('#run').textContent=finished?t('Retry','Tekrar dene'):driving?t('Steer!','Şerit değiştir!'):t('Test drive','Test sürüşü')
   $('#run').disabled=busy||driving||!!current.result
   $('#left').disabled=$('#right').disabled=busy||finished
-  $('#demo header small').textContent='★ '+total()+' · '+t('Best scores','En iyi skorlar')
+  $('#demo header small').textContent='★ '+total()+' · '+t('Best scores','Toplam puan')
   $('#terminal pre').textContent=finished?
     s.hits+'/'+s.route.length+' · '+s.score+t(' pts · Best ',' puan · Rekor ')+current.turns.at(-1).best:
-    t('← → or tap a lane. Cross the green gates.','← → veya şeride dokun. Yeşil kapılardan geç.')
+    t('← → or tap a lane. Cross the green gates.','Ok tuşlarıyla ya da şeride dokunarak yeşil kapılardan geç.')
 }
 function startDrive(){
   if(busy||!current.race||current.result)return
