@@ -93,3 +93,37 @@
     link.remove();
   };
 })();
+
+// X web intents accept text and links only. Prepare the file before the user
+// clicks so the native share call retains transient user activation.
+function setupSharing(canvas,data,button,note){
+  const t=(tr,en)=>data.tr?tr:en
+  const intent=shareURL(data)
+  const params=new URL(intent).searchParams
+  const text=[params.get('text'),params.get('url')].filter(Boolean).join('\n')
+  const link=document.createElement('a')
+  link.download='clown-code.png'
+  link.href=canvas.toDataURL('image/png')
+  function fallback(){
+    button.textContent=t('Görseli indir + X taslağı','Save screenshot + X draft')
+    note.textContent=t('İndirilen clown-code.png dosyasını X taslağına ekle.','Attach the downloaded clown-code.png to the X draft.')
+    button.onclick=()=>{
+      link.click()
+      window.open(intent,'_blank','noopener,noreferrer')
+    }
+  }
+  fallback()
+  if(!navigator.share||!navigator.canShare)return
+  canvas.toBlob(blob=>{
+    if(!blob||!button.isConnected)return
+    const files=[new File([blob],link.download,{type:'image/png'})]
+    const payload={files,text}
+    if(!navigator.canShare(payload))return
+    button.textContent=t('Görselle paylaş ↗','Share screenshot ↗')
+    note.textContent=t('Açılan paylaşım menüsünde X’i seç.','Choose X in the share sheet.')
+    button.onclick=async()=>{
+      try{await navigator.share(payload)}
+      catch(error){if(error.name!=='AbortError')fallback()}
+    }
+  })
+}

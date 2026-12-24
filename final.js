@@ -1,5 +1,16 @@
 (() => {
   const runs = new WeakMap();
+  const profiles = [
+    ['Elon Mask','elonmask','left top'],
+    ['Sam AltTab','samalttab','right top'],
+    ['Jensen RAM','jensenram','left bottom'],
+    ['Mark Zuckerbug','zuckerbug','right bottom']
+  ];
+  function comment(index, text, tr){
+    const [name,handle,position]=profiles[index];
+    return `<div class="y-line"><div class="y-avatar portrait" style="background-position:${position}"></div>
+      <div><b>${name}</b> <span>@${handle} · ${tr?'Parodi':'Parody'}</span><br>${text}</div></div>`;
+  }
   const posts = [
     ['15 dakikada GTA 6 gibi bir oyun yaptım. 14 dakikası bu gönderiyi yazmakla geçti.', 'Built a game like GTA 6 in 15 minutes. Spent 14 writing this post.', 'Video neden 2 saniye?', 'Why is the clip two seconds long?', 'Üçüncü saniyede çöküyor.', 'It crashes on the third.'],
     ['Tek promptla 1 milyar satır kod yazıp araba yarışı yaptım. Direksiyon ikinci promptta.', 'One prompt. A billion lines of code. A racing game. Steering ships in prompt two.', 'Fren?', 'Brakes?', 'Üçüncü prompt.', 'Prompt three.'],
@@ -24,7 +35,7 @@
       shot.width = pic.width;
       shot.height = pic.height;
       shot.getContext('2d').drawImage(pic,0,0);
-      const run = {shot};
+      const run = {shot,guest:1+Math.floor(Math.random()*3)};
       shuffle(run);
       runs.set(key,run);
     }
@@ -66,12 +77,11 @@
       } else {
         const data = {tr,model,cost,points:config.points,caption,reply,views:run.views,revenue:run.revenue};
         body.innerHTML += '<div class="y-text">'+caption+'</div><div class="y-metrics">'+run.views.toLocaleString(locale)+' '+t('görüntüleme','views')+'　♡ '+Math.round(run.views/35).toLocaleString(locale)+'</div>'+
-          '<div class="y-line"><div class="y-avatar">?</div><div><span>@dev404</span><br>'+t(row[2],row[3])+'</div></div>'+
-          '<div class="y-line"><div class="y-avatar">M</div><div><b>Elon Mask</b> <span>@elonmask</span><br>'+reply+'</div></div>'+
+          comment(run.guest,t(row[2],row[3]),tr)+comment(0,reply,tr)+
           '<div class="y-pay">'+t('Kurgusal ödeme','Fictional payout')+' '+usd(run.revenue)+' − '+usd(cost)+' '+t('masraf','cost')+'<div>'+t('Net','Net')+' '+usd(run.revenue-cost)+'</div></div>'+
-          '<div class="y-actions"><button class="y-save">↓ PNG</button><a target="_blank" rel="noopener noreferrer">'+t('Gerçek X taslağı','Real X draft')+' ↗</a><button class="y-main">'+t('Tekrar oyna','Play again')+'</button></div><span>'+t('PNG’yi taslağa kendin ekleyebilirsin.','Attach the PNG to your draft manually.')+'</span>';
+          '<div class="y-actions"><button class="y-save">↓ PNG</button><button class="with-shot"></button><button class="y-main">'+t('Tekrar oyna','Play again')+'</button></div><span class="share-note" role="status"></span>';
         get('.y-save').onclick=()=>downloadCard(run.shot,data);
-        get('a').href=shareURL(data);
+        setupSharing(run.shot,data,get('.with-shot'),get('.share-note'));
         get('.y-main').onclick=()=>{dlg.close();restart()};
       }
       get('.y-profile').after(run.shot);

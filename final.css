@@ -36,3 +36,6 @@
 #y-feed .y-pay{padding:12px 16px;border-radius:14px;background:var(--paid);color:var(--green);font-size:14px}
 #y-feed .y-pay div{font-size:24px;font-weight:700}
 @media(max-width:450px){#y-feed .y-body{padding:12px}#y-feed .y-actions>*{padding:10px;font-size:13px}}
+#y-feed .y-line .portrait{background-image:url(portraits.webp);background-size:200% 200%;width:44px;height:44px}
+#y-feed .y-line span{font-size:12px}
+#y-feed .y-actions .with-shot{background:#e8eff7;color:#101419;font-weight:700}

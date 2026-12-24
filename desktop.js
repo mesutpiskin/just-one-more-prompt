@@ -66,7 +66,6 @@ function render(){
   const testing=!busy && n && current.race.phase!=='end'
   document.documentElement.lang=tr?'tr':'en'
   $('#lang').textContent=tr?'Türkçe  ·  EN':'English  ·  TR'
-  $('.bottom a').textContent=t('◇  Classic cube','◇  Klasik küp')
   $('#new').textContent=t('＋  New project','＋  Yeni proje')
   $('#new').disabled=busy||current.race?.phase==='drive'
   $('#recent').textContent=t('Projects','Projeler')
